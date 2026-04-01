@@ -21,6 +21,10 @@ interface Props {
 function resolveStreamSrc(url: string): string {
   if (!url) return '';
   
+  if (process.env.NEXT_PUBLIC_YOLO_URL) {
+    return `${process.env.NEXT_PUBLIC_YOLO_URL}/stream?url=${encodeURIComponent(url)}`;
+  }
+
   // Route ALL streams (RTSP and HTTP) through the Python Flask bridge!
   // Next.js Turbopack dev server buffers infinite streams (fetch), which breaks MJPEG.
   // Flask's stream_with_context works perfectly.

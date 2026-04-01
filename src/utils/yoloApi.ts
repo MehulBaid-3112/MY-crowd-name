@@ -14,6 +14,9 @@
 
 /** URL of your local Flask/YOLOv8 server */
 const getLocalYoloEndpoint = () => {
+  if (process.env.NEXT_PUBLIC_YOLO_URL) {
+    return `${process.env.NEXT_PUBLIC_YOLO_URL}/detect`;
+  }
   if (typeof window !== 'undefined') {
     const host = window.location.hostname === 'localhost' ? '127.0.0.1' : window.location.hostname;
     return `http://${host}:5000/detect`;
