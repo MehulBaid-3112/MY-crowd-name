@@ -119,10 +119,22 @@ export default function LiveFeedModal({ camera, onClose, onCountUpdate }: Props)
 
   useEffect(() => {
     if (!ready || !!error) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    processFrame();
-    const id = setInterval(processFrame, 1000);
-    return () => clearInterval(id);
+    let isActive = true;
+
+    const poll = async () => {
+      if (!isActive) return;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      await processFrame();
+      if (isActive) {
+        setTimeout(poll, 1000);
+      }
+    };
+
+    poll();
+
+    return () => {
+      isActive = false;
+    };
   }, [ready, error, processFrame]);
 
   // ── Stream URL to use ────────────────────────────────────────

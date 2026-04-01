@@ -77,35 +77,9 @@ def stream():
     if not stream_url:
         return jsonify({'error': 'Missing ?url= parameter'}), 400
 
-    # ── 1. HTTP Streams (IP Webcam, etc) ─────────────────────────
-    # For HTTP streams, proxy the RAW byte stream directly!
-    # No OpenCV decoding -> Zero lag, zero CPU latency, pristine quality.
-    if stream_url.lower().startswith('http'):
-        import urllib.request
-        try:
-            req = urllib.request.urlopen(stream_url)
-            def generate_raw():
-                while True:
-                    chunk = req.read(8192)
-                    if not chunk:
-                        break
-                    yield chunk
-            return Response(
-                stream_with_context(generate_raw()),
-                mimetype=req.headers.get('Content-Type', 'multipart/x-mixed-replace; boundary=frame'),
-                headers={
-                    'Access-Control-Allow-Origin': '*',
-                    'Cache-Control': 'no-cache, no-store, must-revalidate',
-                    'X-Accel-Buffering': 'no',
-                }
-            )
-        except Exception as e:
-            print(f"[/stream] HTTP Proxy Error for {stream_url}: {e}")
-            return jsonify({'error': str(e)}), 502
-
-    # ── 2. RTSP Streams ──────────────────────────────────────────
-    # Browsers cannot natively play RTSP, so we decode it frame-by-frame 
-    # via OpenCV and compress it back on-the-fly to MJPEG.
+    # ── 1. Unified Stream Proxy ───────────────────────────
+    # We decode and stream frame-by-frame via OpenCV and compress it back on-the-fly to MJPEG.
+    # This guarantees proper multipart/x-mixed-replace boundary standards are shipped to the browser.
     def generate_frames(url: str):
         print(f"[/stream] Opening OpenCV stream: {url}")
         # CAP_FFMPEG explicitly disables internal buffering to reduce lag

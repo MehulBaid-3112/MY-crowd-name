@@ -46,9 +46,21 @@ export default function CamerasController({
 
   useEffect(() => {
     if (cameras.length === 0) return;
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
+    let isActive = true;
+
+    const poll = async () => {
+      if (!isActive) return;
+      await tick();
+      if (isActive) {
+        setTimeout(poll, 1000);
+      }
+    };
+
+    poll();
+
+    return () => {
+      isActive = false;
+    };
   }, [tick, cameras.length]);
 
   return null;
