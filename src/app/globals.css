@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --font-inter: "Inter", sans-serif;
+  --bg-app: #080c14;
+  --text-main: #f4f4f5;
+  --card-bg: rgba(255, 255, 255, 0.03);
+  --card-border: rgba(255, 255, 255, 0.08);
+}
+
+/* Light mode overrides map exactly to the Tailwind classes used in the app */
+body.light {
+  --bg-app: #f4f4f5;
+  --text-main: #09090b;
+  --card-bg: rgba(255, 255, 255, 0.7);
+  --card-border: rgba(0, 0, 0, 0.1);
+}
+
+/* Base Body styles using variables */
+body {
+  font-family: var(--font-inter);
+  background-color: var(--bg-app) !important;
+  color: var(--text-main) !important;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Glassmorphism card base */
+.glass-card {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--card-border) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.3s ease;
+}
+
+/* Automatically invert common Tailwind utility colors in light mode */
+body.light .text-white { color: #09090b !important; }
+body.light .text-zinc-100 { color: #181a1f !important; }
+body.light .text-zinc-300 { color: #3f3f46 !important; }
+body.light .text-zinc-400 { color: #52525b !important; }
+body.light .text-zinc-500 { color: #71717a !important; }
+body.light .bg-black { background-color: #ffffff !important; }
+body.light .bg-zinc-900 { background-color: #f4f4f5 !important; }
+body.light .bg-black\/30 { background-color: rgba(255, 255, 255, 0.6) !important; }
+body.light .bg-black\/20 { background-color: rgba(255, 255, 255, 0.4) !important; }
+body.light .bg-black\/60 { background-color: rgba(255, 255, 255, 0.85) !important; }
+body.light .border-white\/10 { border-color: rgba(0, 0, 0, 0.1) !important; }
+body.light .border-white\/5 { border-color: rgba(0, 0, 0, 0.05) !important; }
+body.light .bg-white\/5 { background-color: rgba(0, 0, 0, 0.04) !important; }
+body.light .hover\:bg-white\/10:hover { background-color: rgba(0, 0, 0, 0.08) !important; }
+body.light .text-emerald-400 { color: #10b981 !important; }
+body.light .text-amber-400 { color: #f59e0b !important; }
+
+/* Pulse dot animation */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(1.4); }
+}
+
+.pulse-dot {
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+/* Number counter flip */
+@keyframes count-up {
+  from { transform: translateY(6px); opacity: 0; }
+  to   { transform: translateY(0);   opacity: 1; }
+}
+
+.count-anim {
+  animation: count-up 0.3s ease-out;
+}
