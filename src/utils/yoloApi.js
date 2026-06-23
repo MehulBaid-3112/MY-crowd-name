@@ -25,9 +25,9 @@ const getLocalYoloEndpoint = () => {
 };
 
 // Per-camera smoothed count state (keeps fluctuation natural in mock mode)
-const _mockState: Record<string, number> = {};
+const _mockState = {};
 
-async function callLocalYolo(frameDataUrl: string): Promise<number> {
+async function callLocalYolo(frameDataUrl) {
   const endpoint = getLocalYoloEndpoint();
   const response = await fetch(endpoint, {
     method: 'POST',
@@ -48,7 +48,7 @@ async function callLocalYolo(frameDataUrl: string): Promise<number> {
   return data.personCount;
 }
 
-function smoothedMockCount(cameraId: string): number {
+function smoothedMockCount(cameraId) {
   const prev = _mockState[cameraId] ?? Math.floor(Math.random() * 20) + 10;
   // Walk ±3 each tick so it looks like a real sensor
   const delta = Math.floor(Math.random() * 7) - 3;
@@ -58,10 +58,10 @@ function smoothedMockCount(cameraId: string): number {
 }
 
 export async function detectPersonCount(
-  frameDataUrl: string,
+  frameDataUrl,
   useMock = false,
   cameraId = 'default'
-): Promise<number> {
+) {
   // ── Real YOLOv8 path ─────────────────────────────────────────
   if (!useMock) {
     // Only send a real frame; if no frame captured yet, skip
@@ -74,7 +74,7 @@ export async function detectPersonCount(
     } catch (err) {
       console.warn(
         '[YOLO] Could not reach local server — is app.py running?',
-        (err as Error).message
+        err.message
       );
       // Graceful fallback: return last known count (no wild jumps)
       return _mockState[cameraId] ?? 0;

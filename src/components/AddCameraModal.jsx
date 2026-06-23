@@ -2,23 +2,17 @@
 
 import { useState } from 'react';
 import { X, Camera, Link2, Webcam } from 'lucide-react';
-import type { Camera as CameraType, LocationCategory } from '@/types';
 
-const CATEGORIES: LocationCategory[] = ['Mess', 'Bus', 'Lecture Hall', 'Ground'];
+const CATEGORIES = ['Mess', 'Bus', 'Lecture Hall', 'Ground'];
 
-interface Props {
-  onClose: () => void;
-  onAdd: (cam: CameraType) => void;
-}
-
-export default function AddCameraModal({ onClose, onAdd }: Props) {
+export default function AddCameraModal({ onClose, onAdd }) {
   const [name, setName] = useState('');
-  const [category, setCategory] = useState<LocationCategory>('Mess');
+  const [category, setCategory] = useState('Mess');
   const [useWebcam, setUseWebcam] = useState(false);
   const [streamUrl, setStreamUrl] = useState('');
   const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!name.trim()) { setError('Camera name is required.'); return; }
     if (!useWebcam && !streamUrl.trim()) { setError('Provide a stream URL or enable webcam mode.'); return; }
@@ -74,7 +68,7 @@ export default function AddCameraModal({ onClose, onAdd }: Props) {
             <select
               id="camera-category-select"
               value={category}
-              onChange={(e) => setCategory(e.target.value as LocationCategory)}
+              onChange={(e) => setCategory(e.target.value)}
               className="px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50"
             >
               {CATEGORIES.map((c) => (

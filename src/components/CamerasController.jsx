@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useCallback } from 'react';
-import type { Camera } from '@/types';
 import { detectPersonCount } from '@/utils/yoloApi';
 
 /**
@@ -16,9 +15,6 @@ import { detectPersonCount } from '@/utils/yoloApi';
 export default function CamerasController({
   cameras,
   onCountUpdate,
-}: {
-  cameras: Camera[];
-  onCountUpdate: (id: string, count: number) => void;
 }) {
   const tick = useCallback(async () => {
     const results = await Promise.all(
@@ -46,21 +42,9 @@ export default function CamerasController({
 
   useEffect(() => {
     if (cameras.length === 0) return;
-    let isActive = true;
-
-    const poll = async () => {
-      if (!isActive) return;
-      await tick();
-      if (isActive) {
-        setTimeout(poll, 1000);
-      }
-    };
-
-    poll();
-
-    return () => {
-      isActive = false;
-    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
   }, [tick, cameras.length]);
 
   return null;

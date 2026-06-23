@@ -1,8 +1,6 @@
-import { NextRequest } from "next/server";
-
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
+export async function GET(request) {
   const url = request.nextUrl.searchParams.get("url");
 
   if (!url) {
@@ -44,7 +42,7 @@ export async function GET(request: NextRequest) {
         "Cross-Origin-Embedder-Policy": "require-corp",
       },
     });
-  } catch (error: unknown) {
+  } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     console.error("[Stream Proxy] Error:", msg);
     return new Response(`Proxy error: ${msg}`, { status: 502 });

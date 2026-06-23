@@ -6,7 +6,6 @@ import AddCameraModal from '@/components/AddCameraModal';
 import LiveFeedModal from '@/components/LiveFeedModal';
 import CamerasController from '@/components/CamerasController';
 import ThemeToggle from '@/components/ThemeToggle';
-import type { Camera, LocationCategory } from '@/types';
 import {
   Plus,
   Camera as CameraIcon,
@@ -16,14 +15,14 @@ import {
   LayoutDashboard,
 } from 'lucide-react';
 
-const CATEGORIES: LocationCategory[] = ['Mess', 'Bus', 'Lecture Hall', 'Ground'];
+const CATEGORIES = ['Mess', 'Bus', 'Lecture Hall', 'Ground'];
 const LS_KEY = 'campus_crowd_tracker_cameras';
 
 export default function HomePage() {
-  const [cameras, setCameras] = useState<Camera[]>([]);
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [cameras, setCameras] = useState([]);
+  const [counts, setCounts] = useState({});
   const [showAdd, setShowAdd] = useState(false);
-  const [viewing, setViewing] = useState<Camera | null>(null);
+  const [viewing, setViewing] = useState(null);
   const [mounted, setMounted] = useState(false);
 
   /* ── persist ─────────────────────────────────────────────── */
@@ -41,20 +40,20 @@ export default function HomePage() {
   }, [cameras, mounted]);
 
   /* ── handlers ────────────────────────────────────────────── */
-  const handleAdd = (cam: Camera) => setCameras((p) => [...p, cam]);
+  const handleAdd = (cam) => setCameras((p) => [...p, cam]);
 
-  const handleRemove = (id: string) => {
+  const handleRemove = (id) => {
     setCameras((p) => p.filter((c) => c.id !== id));
     setCounts((p) => { const n = { ...p }; delete n[id]; return n; });
     if (viewing?.id === id) setViewing(null);
   };
 
-  const handleCountUpdate = useCallback((id: string, count: number) => {
+  const handleCountUpdate = useCallback((id, count) => {
     setCounts((p) => ({ ...p, [id]: count }));
   }, []);
 
   /* ── derived stats ───────────────────────────────────────── */
-  const getCat = (cat: LocationCategory) => {
+  const getCat = (cat) => {
     const cams = cameras.filter((c) => c.category === cat);
     return {
       count: cams.reduce((s, c) => s + (counts[c.id] ?? 0), 0),

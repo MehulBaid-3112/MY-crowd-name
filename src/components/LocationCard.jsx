@@ -1,12 +1,8 @@
 'use client';
 
 import { MapPin, Users, Video, TrendingUp, AlertTriangle } from 'lucide-react';
-import type { LocationCategory } from '@/types';
 
-const CATEGORY_META: Record<
-  LocationCategory,
-  { icon: string; gradient: string; glow: string; accent: string }
-> = {
+const CATEGORY_META = {
   Mess: {
     icon: '🍽️',
     gradient: 'from-orange-500/10 to-transparent',
@@ -33,14 +29,7 @@ const CATEGORY_META: Record<
   },
 };
 
-interface Props {
-  category: LocationCategory;
-  count: number;
-  cameraCount: number;
-  onViewFeed: () => void;
-}
-
-export default function LocationCard({ category, count, cameraCount, onViewFeed }: Props) {
+export default function LocationCard({ category, count, cameraCount, onViewFeed }) {
   const meta = CATEGORY_META[category];
   const occupied = count > 0;
 

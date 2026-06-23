@@ -2,14 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { X, Users, Activity, AlertTriangle, Video } from 'lucide-react';
-import type { Camera } from '@/types';
 import { detectPersonCount } from '@/utils/yoloApi';
-
-interface Props {
-  camera: Camera;
-  onClose: () => void;
-  onCountUpdate: (id: string, count: number) => void;
-}
 
 /**
  * Resolve the correct display URL for a camera stream:
@@ -18,7 +11,7 @@ interface Props {
  *  • http(s):// → Next.js /api/proxy (adds CORS headers & transparently pipes)
  *  • empty   → empty string (webcam mode)
  */
-function resolveStreamSrc(url: string): string {
+function resolveStreamSrc(url) {
   if (!url) return '';
   
   if (process.env.NEXT_PUBLIC_YOLO_URL) {
@@ -34,17 +27,17 @@ function resolveStreamSrc(url: string): string {
 }
 
 
-export default function LiveFeedModal({ camera, onClose, onCountUpdate }: Props) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const imgRef   = useRef<HTMLImageElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
+export default function LiveFeedModal({ camera, onClose, onCountUpdate }) {
+  const videoRef = useRef(null);
+  const imgRef   = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
 
-  const [count, setCount]     = useState<number | null>(null);
-  const [error, setError]     = useState<string | null>(null);
+  const [count, setCount]     = useState(null);
+  const [error, setError]     = useState(null);
   const [ready, setReady]     = useState(false);
   const [ts, setTs]           = useState('');
-  const [yoloMode, setYoloMode] = useState<'real' | 'fallback'>('real');
+  const [yoloMode, setYoloMode] = useState('real');
 
   // ── Webcam init ──────────────────────────────────────────────
   useEffect(() => {
@@ -119,22 +112,10 @@ export default function LiveFeedModal({ camera, onClose, onCountUpdate }: Props)
 
   useEffect(() => {
     if (!ready || !!error) return;
-    let isActive = true;
-
-    const poll = async () => {
-      if (!isActive) return;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      await processFrame();
-      if (isActive) {
-        setTimeout(poll, 1000);
-      }
-    };
-
-    poll();
-
-    return () => {
-      isActive = false;
-    };
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    processFrame();
+    const id = setInterval(processFrame, 1000);
+    return () => clearInterval(id);
   }, [ready, error, processFrame]);
 
   // ── Stream URL to use ────────────────────────────────────────
